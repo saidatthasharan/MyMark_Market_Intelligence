@@ -1,0 +1,6 @@
+{
+  "name": "MyMark Market Intelligence",
+  "description": "Enterprise industrial market and competitive intelligence platform for the Indian power tools and adjacent categories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
