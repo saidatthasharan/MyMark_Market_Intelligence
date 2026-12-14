@@ -625,7 +625,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       const report = await orchestrator.generateReport({
         reportType,
         reportingPeriod: sanitizeExternalText(String(req.body?.reportingPeriod || 'FY26 YTD / Current'), 60),
-        audience: sanitizeExternalText(String(req.body?.audience || 'Bosch Power Tools Leadership'), 80),
+        audience: sanitizeExternalText(String(req.body?.audience || 'Power Tools Strategy Team'), 80),
         customTitle: req.body?.customTitle ? String(req.body.customTitle) : undefined,
         actorName: req.mmiSession?.actorName,
       });
