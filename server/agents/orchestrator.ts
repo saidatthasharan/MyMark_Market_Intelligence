@@ -565,7 +565,7 @@ export class AgentOrchestrator {
       .prepare("SELECT * FROM market_records WHERE record_type = 'macro_indicator' ORDER BY period DESC LIMIT 6")
       .all() as Record<string, unknown>[];
     const publicMarketReferences = this.db.db
-      .prepare('SELECT * FROM public_market_references ORDER BY metric_key ASC')
+      .prepare('SELECT * FROM public_market_references ORDER BY CASE metric_key WHEN 'market_size' THEN 0 ELSE 1 END')
       .all() as Record<string, unknown>[];
     const newsRows = this.db.db
       .prepare('SELECT * FROM news_signals ORDER BY published_at DESC LIMIT 12')
@@ -963,7 +963,7 @@ export class AgentOrchestrator {
       .prepare('SELECT * FROM adjacent_opportunities ORDER BY addressable_market_cr DESC')
       .all() as Record<string, unknown>[];
     const publicMarketReferences = this.db.db
-      .prepare('SELECT * FROM public_market_references ORDER BY metric_key ASC')
+      .prepare('SELECT * FROM public_market_references ORDER BY CASE metric_key WHEN 'market_size' THEN 0 ELSE 1 END')
       .all() as Record<string, unknown>[];
 
     const typeTitles: Record<typeof params.reportType, string> = {
@@ -1175,7 +1175,7 @@ export class AgentOrchestrator {
       note: s.data_availability_note,
     }));
     const publicMarketReferences = this.db.db
-      .prepare('SELECT * FROM public_market_references ORDER BY metric_key ASC')
+      .prepare('SELECT * FROM public_market_references ORDER BY CASE metric_key WHEN 'market_size' THEN 0 ELSE 1 END')
       .all();
 
     const ai = new GoogleGenAI({
