@@ -369,10 +369,10 @@ export class MmiDatabase {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
     const users = [
-      ['usr-1', 'Vikramaditya Rao', 'v.rao@mymark-industrial.demo', 'Administrator', 'Bosch PT Strategy Office', 'Active', '2026-12-10 09:40'],
-      ['usr-2', 'Ananya Kulkarni', 'a.kulkarni@mymark-industrial.demo', 'Strategy Analyst', 'Market Intelligence', 'Active', '2026-12-10 09:15'],
-      ['usr-3', 'Rohan Deshmukh', 'r.deshmukh@mymark-industrial.demo', 'Category Manager', 'Power Tools & Accessories', 'Active', '2026-12-09 17:50'],
-      ['usr-4', 'Priya Menon', 'p.menon@mymark-industrial.demo', 'Commercial Lead', 'Channel & Pricing Ops', 'Active', '2026-12-09 15:22'],
+      ['usr-1', 'Workspace Administrator', 'admin@workspace.example', 'Administrator', 'Power Tools Research Workspace', 'Active', 'Pending sign-in'],
+      ['usr-2', 'Market Analyst', 'analyst@workspace.example', 'Strategy Analyst', 'Market Intelligence', 'Active', 'Pending sign-in'],
+      ['usr-3', 'Category Manager', 'category@workspace.example', 'Category Manager', 'Power Tools & Accessories', 'Active', 'Pending sign-in'],
+      ['usr-4', 'Commercial Lead', 'commercial@workspace.example', 'Commercial Lead', 'Channel & Pricing Research', 'Active', 'Pending sign-in'],
     ];
     for (const u of users) {
       insertUser.run(...u);
