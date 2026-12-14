@@ -782,7 +782,7 @@ export class AgentOrchestrator {
     }
 
     // Deterministic evidence-backed baseline findings (never fabricated LLM output; strictly derived from real DB rows)
-    if (candidateFindings.length === 0) {
+    if (!usedGemini) {
       if (macroRows.length > 0) {
         const latestMacro = macroRows[0];
         candidateFindings.push({
