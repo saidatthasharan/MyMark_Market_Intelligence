@@ -37,6 +37,10 @@ UPDATE data_sources
 SET data_availability_note = 'Directional public technical-discussion signals from the Algolia Hacker News API. This community is not representative of power-tool purchasers or the wider customer base; do not generalise sentiment without broader, appropriately sampled research.'
 WHERE id = 'public_tooling_discussions';
 
+UPDATE data_sources
+SET data_availability_note = 'Public news-aggregator RSS headlines and links covering power-tool manufacturers and Indian industrial markets. Retrieval does not independently verify publisher claims; follow the original source link for review.'
+WHERE id = 'gnews_power_tools_rss';
+
 -- A separate table keeps company-published market references distinct from illustrative MMI baselines.
 CREATE TABLE IF NOT EXISTS public_market_references (
   id TEXT PRIMARY KEY,
