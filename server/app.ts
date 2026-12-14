@@ -105,7 +105,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     }));
 
     const publicMarketReferences = mmiDb.db
-      .prepare('SELECT * FROM public_market_references ORDER BY metric_key ASC')
+      .prepare('SELECT * FROM public_market_references ORDER BY CASE metric_key WHEN 'market_size' THEN 0 ELSE 1 END')
       .all();
 
     const forecasts = (
