@@ -62,6 +62,10 @@ export function DataSourcesPage({
   }, [sources, statusFilter]);
 
   const handleSyncSource = async (source: DataSourceItem) => {
+    if (!auth.authenticated) {
+      onNavigateAdmin();
+      return;
+    }
     setSyncingId(source.id);
     setFeedback(null);
     try {
