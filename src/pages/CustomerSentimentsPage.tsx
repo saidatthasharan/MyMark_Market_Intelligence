@@ -95,7 +95,7 @@ export function CustomerSentimentsPage({
     <div className="space-y-6">
       <PageHeader
         title="Customer & Market Sentiments"
-        subtitle="Permitted public technical discussions and field observations tracking satisfaction, recurring complaints, and unmet needs — strictly separating Observed Feedback from Inferred Conclusions."
+        subtitle="Directional public technical-discussion signals and authorised field observations. Community posts are not a representative customer sample; observed feedback is kept separate from inferred conclusions."
         actions={
           <button
             type="button"
@@ -112,7 +112,7 @@ export function CustomerSentimentsPage({
       <div className="flex items-start gap-2.5 px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-md text-xs text-slate-700">
         <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
         <span>
-          <strong>Source Licensing &amp; Privacy Guardrail:</strong> Public sentiment records are ingested strictly from permitted read-only public APIs with author handles omitted. The backend validation gate rejects entries containing email addresses or phone numbers.
+          <strong>Source Licensing &amp; Privacy Guardrail:</strong> Public discussion records are directional signals, not a representative measure of customer sentiment. Author handles are omitted; manual field observations should be collected with appropriate consent. The backend rejects entries containing email addresses or phone numbers.
         </span>
       </div>
 
@@ -129,9 +129,9 @@ export function CustomerSentimentsPage({
           footnote="Explicitly Separated"
         />
         <KpiMetricCard
-          label="Verified Public Discussions"
+          label="Public Discussion Signals"
           value={String(verifiedPublicCount)}
-          delta="Anonymized Public API"
+          delta="Technical community · directional"
           deltaTone="positive"
         />
         <KpiMetricCard
