@@ -343,10 +343,15 @@ test('6. Orchestrator runs concurrently, isolates connector failure, blocks dupl
     ).c;
     assert.ok(errCount >= 1);
 
-    // Verify ReportingAgent compiles and persists a report via API
+    // Verify ReportingAgent compiles and persists a report via the administrator-protected API
+    const reportToken = crypto.randomBytes(32).toString('hex');
+    ctx.mmiDb.createSession(reportToken, 'Test Administrator', 'Administrator');
     const repRes = await fetch(`${ctx.baseUrl}/api/reports/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${reportToken}`,
+      },
       body: JSON.stringify({
         reportType: 'competitor_comparison',
         reportingPeriod: 'FY26 Q3',
