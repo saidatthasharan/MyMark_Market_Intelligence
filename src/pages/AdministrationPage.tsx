@@ -61,7 +61,7 @@ export function AdministrationPage({
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState<WorkspaceUserItem['role']>('Strategy Analyst');
-  const [newBu, setNewBu] = useState('Bosch Power Tools India');
+  const [newBu, setNewBu] = useState('Power Tools Research Workspace');
   const [userBusy, setUserBusy] = useState(false);
   const [userMsg, setUserMsg] = useState<string | null>(null);
 
