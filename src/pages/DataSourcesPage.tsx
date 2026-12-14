@@ -185,7 +185,7 @@ export function DataSourcesPage({
         <KpiMetricCard
           label="Connected Live Sources"
           value={`${statusSummary.connectedSources} / ${statusSummary.totalSources}`}
-          delta={`${statusSummary.coveragePct}% Coverage`}
+          delta={`${statusSummary.coveragePct}% Source ratio`}
           deltaTone="positive"
         />
         <KpiMetricCard
