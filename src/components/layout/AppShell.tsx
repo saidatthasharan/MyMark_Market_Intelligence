@@ -13,7 +13,6 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { EXECUTIVE_AVATAR_URL } from '../../data/demoData';
 import { NavItem, NavModuleId, StatusSummary } from '../../types/mmi';
 
 export const SIX_MODULE_NAV: NavItem[] = [
@@ -113,7 +112,6 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const currentNav = SIX_MODULE_NAV.find((n) => n.id === activeModule) ?? SIX_MODULE_NAV[0];
   const sections: ('Core Modules' | 'Platform')[] = ['Core Modules', 'Platform'];
@@ -145,7 +143,7 @@ export function AppShell({
               MyMark MMI
             </div>
             <div className="text-[11px] text-slate-400 whitespace-nowrap">
-              Bosch PT Intelligence
+              Industrial Intelligence
             </div>
           </div>
         </button>
@@ -206,22 +204,15 @@ export function AppShell({
           onClick={() => handleNavClick('administration')}
           className="w-full flex items-center gap-3 text-left p-1.5 rounded-md hover:bg-slate-800 transition-colors cursor-pointer"
         >
-          {!avatarFailed ? (
-            <img
-              src={EXECUTIVE_AVATAR_URL}
-              alt="Strategy Lead"
-              referrerPolicy="no-referrer"
-              onError={() => setAvatarFailed(true)}
-              className="w-9 h-9 rounded-md object-cover shrink-0 border border-slate-700"
-            />
-          ) : (
-            <div className="w-9 h-9 rounded-md bg-slate-700 text-white text-xs font-semibold flex items-center justify-center shrink-0">
-              VR
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className="w-9 h-9 rounded-md bg-blue-700 text-white text-xs font-semibold flex items-center justify-center shrink-0 border border-blue-500/40"
+          >
+            MM
+          </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-white truncate">
-              {actorName || 'Vikramaditya Rao'}
+              {actorName || 'Workspace Viewer'}
             </div>
             <div className="text-[11px] text-slate-400 truncate">
               {authAuthenticated ? 'Admin Signed In' : 'Read-Only Viewer'}
