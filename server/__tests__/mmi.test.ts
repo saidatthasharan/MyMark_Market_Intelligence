@@ -382,7 +382,7 @@ test('6. Orchestrator runs concurrently, isolates connector failure, blocks dupl
   }
 });
 
-test('7. Live public connector sanity check (World Bank Open Data & Google News RSS)', async () => {
+test('7. Live public connector sanity check (World Bank Open Data & Google News RSS)', { skip: process.env.MMI_RUN_LIVE_CONNECTOR_TESTS !== '1' }, async () => {
   const ctx = await startTestServer(); // uses real global fetch
   try {
     const wb = await ctx.orchestrator.connectorRunner.runConnector('worldbank_india_macro');
