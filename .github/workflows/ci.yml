@@ -38,6 +38,6 @@ jobs:
       - name: Enforce all verification gates
         if: always()
         run: |
-          test "${{ steps.typecheck.outcome }}" = "success"
-          test "${{ steps.tests.outcome }}" = "success"
-          test "${{ steps.build.outcome }}" = "success"
+          test "${{ steps.typecheck.conclusion }}" = "success"
+          test "${{ steps.tests.conclusion }}" = "success"
+          test "${{ steps.build.conclusion }}" = "success"
