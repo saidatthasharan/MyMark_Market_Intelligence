@@ -92,7 +92,7 @@ This is a **working product prototype**, not a production-hardened enterprise de
 - Competitor market shares, category sizing, street prices, margins and opportunity business cases remain illustrative unless backed by connected, licensed evidence.
 - Forecasts require transparent assumptions, source coverage and backtesting before operational use.
 - Public technical discussions must not be represented as statistically representative customer sentiment.
-- The repository currently contains a development SQLite snapshot. Production deployments should use a managed persistent database / volume and must not rely on a committed runtime database file.
+- The runtime SQLite database is generated locally at `data/mmi.sqlite` and ignored by Git. Production deployments should use a managed persistent database / volume and must not rely on a local SQLite file.
 
 ## Product direction
 
