@@ -269,12 +269,12 @@ export function AppShell({
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={onManualRefresh}
+              onClick={() => (authAuthenticated ? onManualRefresh() : onSelectModule('administration'))}
               disabled={isRunning}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRunning ? 'animate-spin text-blue-700' : ''}`} />
-              {isRunning ? 'Agents Running...' : 'Refresh Intelligence'}
+              {isRunning ? 'Agents Running...' : authAuthenticated ? 'Refresh Intelligence' : 'Admin Sign-In'}
             </button>
             {activeModule !== 'ai-intelligence' && (
               <button
@@ -288,7 +288,20 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Non-blocking Intelligence Freshness & Source Coverage Bar */}
+        {!authAuthenticated && (
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-amber-900" role="status">
+            <span>Read-only workspace. Administrator sign-in is required for manual refresh, AI queries, report generation and data changes.</span>
+            <button
+              type="button"
+              onClick={() => onSelectModule('administration')}
+              className="font-semibold underline underline-offset-2"
+            >
+              Open Governance
+            </button>
+          </div>
+        )}
+
+        {/* Non-blocking Intelligence Freshness & Source Connectivity Bar */}
         {statusSummary && (
           <div className="no-print bg-slate-100/90 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-2">
             <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 text-xs text-slate-600">
