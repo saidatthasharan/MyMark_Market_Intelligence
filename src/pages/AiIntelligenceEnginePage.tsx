@@ -91,11 +91,11 @@ export function AiIntelligenceEnginePage({
   const latestRun = agentRuns[0] ?? null;
 
   const avgCoverage = useMemo(() => {
-    if (findings.length === 0) return statusSummary.coveragePct;
+    if (findings.length === 0) return 0;
     return Math.round(
       findings.reduce((sum, f) => sum + f.data_coverage_pct, 0) / findings.length
     );
-  }, [findings, statusSummary.coveragePct]);
+  }, [findings]);
 
   const verifiedFactCount = findings.filter((f) => f.classification === 'verified_fact').length;
   const highConfidenceCount = findings.filter((f) => f.confidence_level === 'High').length;
@@ -136,12 +136,12 @@ export function AiIntelligenceEnginePage({
     const lines = [
       `# MyMark Market Intelligence — Correlated Intelligence Findings`,
       `Exported: ${new Date().toISOString()}`,
-      `Connected Sources: ${statusSummary.connectedSources}/${statusSummary.totalSources} (${statusSummary.coveragePct}% Data Coverage)`,
+      `Connected Sources: ${statusSummary.connectedSources}/${statusSummary.totalSources} (${statusSummary.coveragePct}% source connectivity ratio)`,
       ``,
       ...filteredFindings.flatMap((f) => [
         `## ${f.title}`,
         `- Category: ${f.category} | Classification: ${CLASSIFICATION_META[f.classification].label}`,
-        `- Confidence: ${f.confidence_level} | Data Coverage: ${f.data_coverage_pct}%`,
+        `- Confidence: ${f.confidence_level} | Evidence-domain coverage: ${f.data_coverage_pct}%`,
         `- Correlated Modules: ${f.correlated_modules.join(', ')}`,
         ``,
         `**Summary:** ${f.summary}`,
@@ -205,7 +205,7 @@ export function AiIntelligenceEnginePage({
           footnote="Evidence-gated"
         />
         <KpiMetricCard
-          label="Mean Finding Data Coverage"
+          label="Mean Evidence-Domain Coverage"
           value={`${avgCoverage}%`}
           delta={`${statusSummary.connectedSources}/${statusSummary.totalSources} Sources Live`}
           deltaTone={avgCoverage >= 60 ? 'info' : 'warning'}
@@ -477,7 +477,7 @@ export function AiIntelligenceEnginePage({
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[11px] text-slate-500">Data Coverage</div>
+                        <div className="text-[11px] text-slate-500">Evidence-domain coverage</div>
                         <div className="font-semibold text-slate-900">
                           {finding.data_coverage_pct}%
                         </div>
