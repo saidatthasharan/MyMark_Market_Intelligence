@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import express from 'express';
+import type { RequestHandler } from 'express';
 import { MmiDatabase } from './db/database.ts';
 import { AgentOrchestrator } from './agents/orchestrator.ts';
 import { FetchLike, isSourceStale } from './connectors/connectorRunner.ts';
@@ -21,7 +22,7 @@ export interface CreateMmiAppOptions {
   enableScheduler?: boolean;
 }
 
-function createRateLimiter(maxRequests: number, windowMs: number): express.RequestHandler {
+function createRateLimiter(maxRequests: number, windowMs: number): RequestHandler {
   const buckets = new Map<string, { count: number; resetAt: number }>();
   return (req, res, next) => {
     const now = Date.now();
