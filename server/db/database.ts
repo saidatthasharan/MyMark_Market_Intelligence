@@ -253,7 +253,7 @@ export class MmiDatabase {
         null,
         null,
         null,
-        'Live public technical & user discussions on cordless platforms, battery compatibility, and tool reliability. Author usernames are stripped (no PII retained).',
+        'Directional public technical-community discussion signals on cordless platforms, battery compatibility and tool reliability. Hacker News is not a representative sample of power-tool purchasers; do not generalise these records as customer sentiment. Author usernames are not retained.',
         'Public Community',
         'Public read-only Algolia HN Search API. Strictly excludes personal contact information and restricted forums.',
         1,
