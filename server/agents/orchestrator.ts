@@ -631,7 +631,7 @@ export class AgentOrchestrator {
             url: n.source_url,
             publishedAt: n.published_at,
           })),
-          observedCustomerFeedback: sentRows.slice(0, 6).map((s) => ({
+          observedPublicDiscussionsAndFieldObservations: sentRows.slice(0, 6).map((s) => ({
             id: s.id,
             theme: s.theme,
             polarity: s.sentiment_polarity,
@@ -841,10 +841,10 @@ export class AgentOrchestrator {
       if (sentRows.length > 0) {
         const topTheme = String(sentRows[0].theme);
         candidateFindings.push({
-          title: `Observed User Sentiment Concentration: ${topTheme}`,
+          title: `Directional Public Discussion Theme: ${topTheme}`,
           category: 'Customer Need',
           classification: 'ai_interpretation',
-          summary: `Across ${sentRows.length} observed feedback records, recurring discussion centers on ${topTheme} and cordless platform longevity.`,
+          summary: `Across ${sentRows.length} directional public technical-discussion and recorded observation(s), recurring themes include ${topTheme} and cordless platform longevity. These records are not a representative customer sample.`,
           whyItMatters:
             'Battery lock-in economics and repair turnaround directly influence trade brand switching between Bosch, DeWalt, and Makita.',
           confidenceLevel: 'Medium',
@@ -1061,7 +1061,7 @@ export class AgentOrchestrator {
       sections.push({
         title: 'Customer & Market Sentiment (Observed vs. Inferred)',
         provenance: 'Directional public technical discussions + illustrative field notes',
-        body: `Analyzed ${observed.length} observed feedback record(s) separately from ${inferred.length} inferred strategic conclusion(s). Personal identifiers are stripped during ingestion.`,
+        body: `Analyzed ${observed.length} observed record(s) separately from ${inferred.length} inferred strategic conclusion(s). Public technical discussions are directional signals, not a representative customer sample.`,
         bullets: observed.slice(0, 4).map(
           (s) => `[Observed · ${s.sentiment_polarity} · ${s.theme}] ${String(s.excerpt).slice(0, 140)}...`
         ),
