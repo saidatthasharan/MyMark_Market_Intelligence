@@ -1,0 +1,27 @@
+name: MyMark Market Intelligence CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feat/power-tools-product-readiness
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript check
+        run: npm run lint
+      - name: Automated tests
+        run: npm test
+      - name: Production frontend build
+        run: npm run build
