@@ -191,7 +191,7 @@ export function IntelligenceReportsPage({
           {/* Reporting Agent Generator */}
           <SectionPanel
             title="Generate Structured Intelligence Report"
-            description={`Reporting Agent compiles validated records from SQLite (${statusSummary.connectedSources}/${statusSummary.totalSources} sources connected · ${statusSummary.coveragePct}% coverage)`}
+            description={`Reporting Agent compiles validated records from SQLite (${statusSummary.connectedSources}/${statusSummary.totalSources} sources connected · ${statusSummary.coveragePct}% source ratio)`}
           >
             <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-4">
