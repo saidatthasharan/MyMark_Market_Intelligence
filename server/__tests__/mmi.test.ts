@@ -60,6 +60,7 @@ test('1. Migrations apply cleanly and seed honest connected vs Not Connected sou
       'ingestion_errors',
       'adjacent_opportunities',
       'scoring_config',
+      'public_market_references',
     ]) {
       assert.ok(tableSet.has(required), `Missing required table ${required}`);
     }
@@ -71,6 +72,13 @@ test('1. Migrations apply cleanly and seed honest connected vs Not Connected sou
     const notConnected = body.sources.filter((s) => s.connection_status === 'not_connected');
     assert.ok(connected.length >= 4, 'Expected at least 3 public connectors + 1 webhook connected');
     assert.equal(notConnected.length, 4, 'Expected 4 enterprise connectors honestly marked not_connected');
+
+    const publicRefs = ctx.mmiDb.db
+      .prepare('SELECT metric_key, metric_value FROM public_market_references ORDER BY metric_key')
+      .all() as { metric_key: string; metric_value: number }[];
+    assert.equal(publicRefs.length, 2);
+    assert.ok(publicRefs.some((r) => r.metric_key === 'market_size' && r.metric_value === 12000));
+    assert.ok(publicRefs.some((r) => r.metric_key === 'market_cagr' && r.metric_value === 7));
   } finally {
     await ctx.teardown();
   }
