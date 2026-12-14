@@ -234,7 +234,7 @@ export class MmiDatabase {
         null,
         null,
         null,
-        'Live public RSS headlines & links covering Bosch Power Tools, peer manufacturers, industrial tools, and Indian construction/manufacturing news.',
+        'Public news-aggregator RSS headlines and links covering power-tool manufacturers and Indian industrial markets. Retrieval does not independently verify publisher claims; follow the original source link for review.',
         'Public Media',
         'Public RSS feed metadata (title, publication date, canonical link). Articles remain hosted on original publishers.',
         1,
