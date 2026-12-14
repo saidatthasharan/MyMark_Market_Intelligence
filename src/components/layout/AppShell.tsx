@@ -303,7 +303,7 @@ export function AppShell({
                 <span>
                   Sources:{' '}
                   <strong className="font-medium text-slate-900 tabular-nums-mono">
-                    {statusSummary.connectedSources}/{statusSummary.totalSources} Connected ({statusSummary.coveragePct}%)
+                    {statusSummary.connectedSources}/{statusSummary.totalSources} Connected · {statusSummary.coveragePct}% source ratio
                   </strong>
                 </span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
