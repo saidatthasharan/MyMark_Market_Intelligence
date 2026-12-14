@@ -104,6 +104,10 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       metadata: safeJsonParse(r.metadata_json, {}),
     }));
 
+    const publicMarketReferences = mmiDb.db
+      .prepare('SELECT * FROM public_market_references ORDER BY metric_key ASC')
+      .all();
+
     const forecasts = (
       mmiDb.db.prepare('SELECT * FROM market_forecasts ORDER BY updated_at DESC').all() as Record<string, unknown>[]
     ).map((f) => ({
@@ -232,6 +236,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       },
       sources,
       marketRecords,
+      publicMarketReferences,
       forecasts,
       competitors,
       competitorProducts,
