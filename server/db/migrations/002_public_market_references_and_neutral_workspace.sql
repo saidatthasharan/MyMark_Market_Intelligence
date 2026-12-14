@@ -74,7 +74,7 @@ INSERT OR IGNORE INTO public_market_references (
   'Bosch Limited — Chairman''s Speech, 74th AGM',
   'https://nsearchives.nseindia.in/corporate/BOSCHLTD2026_11082026182329_Letter2SEChairspeech.pdf',
   '2026-08-11T00:00:00.000Z',
-  '2026-12-15T00:00:00.000Z',
+  strftime('%Y-%m-%dT%H:%M:%fZ','now'),
   'Company-published estimate of approximately ₹120 billion for the Indian power tools market. The disclosure does not provide a detailed third-party sizing methodology; treat as a public reference point, not syndicated sell-out data.',
   'verified_public'
 ),
@@ -90,7 +90,7 @@ INSERT OR IGNORE INTO public_market_references (
   'Bosch Limited — Chairman''s Speech, 74th AGM',
   'https://nsearchives.nseindia.in/corporate/BOSCHLTD2026_11082026182329_Letter2SEChairspeech.pdf',
   '2026-08-11T00:00:00.000Z',
-  '2026-12-15T00:00:00.000Z',
+  strftime('%Y-%m-%dT%H:%M:%fZ','now'),
   'Company-published outlook estimate. This is a stated market expectation, not an independently modelled MMI forecast.',
   'verified_public'
 );
