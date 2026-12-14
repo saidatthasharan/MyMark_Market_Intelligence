@@ -388,3 +388,35 @@ test('7. Live public connector sanity check (World Bank Open Data & Google News 
     await ctx.teardown();
   }
 });
+
+test('8. Costly and mutating endpoints require administrator authentication; public bootstrap hides the user directory', async () => {
+  const ctx = await startTestServer();
+  try {
+    const protectedRequests: { path: string; method: string; body: Record<string, unknown> }[] = [
+      { path: '/api/orchestrator/refresh', method: 'POST', body: { force: true } },
+      { path: '/api/sources/worldbank_india_macro/sync', method: 'POST', body: {} },
+      { path: '/api/ai/ask', method: 'POST', body: { question: 'Summarise the latest market signals.' } },
+      { path: '/api/reports/generate', method: 'POST', body: { reportType: 'executive_summary' } },
+      { path: '/api/sentiment/observations', method: 'POST', body: { excerpt: 'A sufficiently long field observation for the test.' } },
+      { path: '/api/scoring-weights', method: 'PUT', body: { weights: {} } },
+      { path: '/api/opportunities', method: 'POST', body: { name: 'Test opportunity' } },
+      { path: '/api/opportunities/opp-does-not-exist', method: 'PUT', body: { stage: 'Discovery' } },
+    ];
+
+    for (const request of protectedRequests) {
+      const response = await fetch(`${ctx.baseUrl}${request.path}`, {
+        method: request.method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request.body),
+      });
+      assert.equal(response.status, 401, `${request.method} ${request.path} should require administrator auth`);
+    }
+
+    const bootstrap = await fetch(`${ctx.baseUrl}/api/workspace/bootstrap?autoRefresh=0`);
+    assert.equal(bootstrap.status, 200);
+    const payload = (await bootstrap.json()) as { users: unknown[] };
+    assert.deepEqual(payload.users, [], 'Public read-only bootstrap must not disclose workspace user records');
+  } finally {
+    await ctx.teardown();
+  }
+});
