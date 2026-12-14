@@ -141,9 +141,9 @@ export function NewsSignalsPage({
           deltaTone={highAlerts.length > 0 ? 'warning' : 'neutral'}
         />
         <KpiMetricCard
-          label="Verified Public RSS"
+          label="Public RSS Records"
           value={String(signals.filter((s) => s.provenance_type === 'verified_public').length)}
-          delta="Google News RSS"
+          delta="Public news aggregator"
           deltaTone="positive"
         />
         <KpiMetricCard
