@@ -110,18 +110,20 @@ export function NewsSignalsPage({
             <button
               type="button"
               onClick={() => setShowWebhookTest((v) => !v)}
+              disabled={!auth.authenticated}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              Test Webhook Ingest
+              {auth.authenticated ? 'Test Webhook Ingest' : 'Admin Sign-In Required'}
             </button>
             <button
               type="button"
               onClick={onManualOrchestratorRefresh}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              disabled={!auth.authenticated}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Radio className="w-3.5 h-3.5" />
-              Pull Live RSS Signals
+              {auth.authenticated ? 'Pull Live RSS Signals' : 'Admin Sign-In Required'}
             </button>
           </>
         }
@@ -337,7 +339,7 @@ export function NewsSignalsPage({
             title="No news signals match these filters"
             description="Trigger a live RSS refresh or broaden your category and priority filters."
             actionLabel="Pull Live RSS Signals"
-            onAction={onManualOrchestratorRefresh}
+            onAction={auth.authenticated ? onManualOrchestratorRefresh : undefined}
           />
         ) : (
           <div className="divide-y divide-slate-100">
