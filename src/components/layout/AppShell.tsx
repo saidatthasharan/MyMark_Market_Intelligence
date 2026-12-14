@@ -13,7 +13,6 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { EXECUTIVE_AVATAR_URL } from '../../data/demoData';
 import { NavItem, NavModuleId, StatusSummary } from '../../types/mmi';
 
 export const SIX_MODULE_NAV: NavItem[] = [
@@ -113,7 +112,6 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const currentNav = SIX_MODULE_NAV.find((n) => n.id === activeModule) ?? SIX_MODULE_NAV[0];
   const sections: ('Core Modules' | 'Platform')[] = ['Core Modules', 'Platform'];
@@ -145,7 +143,7 @@ export function AppShell({
               MyMark MMI
             </div>
             <div className="text-[11px] text-slate-400 whitespace-nowrap">
-              Bosch PT Intelligence
+              Industrial Intelligence
             </div>
           </div>
         </button>
@@ -206,22 +204,15 @@ export function AppShell({
           onClick={() => handleNavClick('administration')}
           className="w-full flex items-center gap-3 text-left p-1.5 rounded-md hover:bg-slate-800 transition-colors cursor-pointer"
         >
-          {!avatarFailed ? (
-            <img
-              src={EXECUTIVE_AVATAR_URL}
-              alt="Strategy Lead"
-              referrerPolicy="no-referrer"
-              onError={() => setAvatarFailed(true)}
-              className="w-9 h-9 rounded-md object-cover shrink-0 border border-slate-700"
-            />
-          ) : (
-            <div className="w-9 h-9 rounded-md bg-slate-700 text-white text-xs font-semibold flex items-center justify-center shrink-0">
-              VR
-            </div>
-          )}
+          <div
+            aria-hidden="true"
+            className="w-9 h-9 rounded-md bg-blue-700 text-white text-xs font-semibold flex items-center justify-center shrink-0 border border-blue-500/40"
+          >
+            MM
+          </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-white truncate">
-              {actorName || 'Vikramaditya Rao'}
+              {actorName || 'Workspace Viewer'}
             </div>
             <div className="text-[11px] text-slate-400 truncate">
               {authAuthenticated ? 'Admin Signed In' : 'Read-Only Viewer'}
@@ -278,12 +269,12 @@ export function AppShell({
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={onManualRefresh}
+              onClick={() => (authAuthenticated ? onManualRefresh() : onSelectModule('administration'))}
               disabled={isRunning}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-60 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRunning ? 'animate-spin text-blue-700' : ''}`} />
-              {isRunning ? 'Agents Running...' : 'Refresh Intelligence'}
+              {isRunning ? 'Agents Running...' : authAuthenticated ? 'Refresh Intelligence' : 'Admin Sign-In'}
             </button>
             {activeModule !== 'ai-intelligence' && (
               <button
@@ -297,7 +288,20 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Non-blocking Intelligence Freshness & Source Coverage Bar */}
+        {!authAuthenticated && (
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-amber-900" role="status">
+            <span>Read-only workspace. Administrator sign-in is required for manual refresh, AI queries, report generation and data changes.</span>
+            <button
+              type="button"
+              onClick={() => onSelectModule('administration')}
+              className="font-semibold underline underline-offset-2"
+            >
+              Open Governance
+            </button>
+          </div>
+        )}
+
+        {/* Non-blocking Intelligence Freshness & Source Connectivity Bar */}
         {statusSummary && (
           <div className="no-print bg-slate-100/90 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-2">
             <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 text-xs text-slate-600">
@@ -312,7 +316,7 @@ export function AppShell({
                 <span>
                   Sources:{' '}
                   <strong className="font-medium text-slate-900 tabular-nums-mono">
-                    {statusSummary.connectedSources}/{statusSummary.totalSources} Connected ({statusSummary.coveragePct}%)
+                    {statusSummary.connectedSources}/{statusSummary.totalSources} Connected · {statusSummary.coveragePct}% source ratio
                   </strong>
                 </span>
                 <span aria-hidden="true" className="text-slate-300">·</span>

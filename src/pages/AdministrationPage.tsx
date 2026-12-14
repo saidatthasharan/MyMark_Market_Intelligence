@@ -61,7 +61,7 @@ export function AdministrationPage({
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState<WorkspaceUserItem['role']>('Strategy Analyst');
-  const [newBu, setNewBu] = useState('Bosch Power Tools India');
+  const [newBu, setNewBu] = useState('Power Tools Research Workspace');
   const [userBusy, setUserBusy] = useState(false);
   const [userMsg, setUserMsg] = useState<string | null>(null);
 
@@ -160,11 +160,11 @@ export function AdministrationPage({
           <button
             type="button"
             onClick={onManualRefresh}
-            disabled={isRefreshing}
+            disabled={isRefreshing || !auth.authenticated}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 disabled:bg-blue-400 rounded-md cursor-pointer whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            {isRefreshing ? 'Pipeline Running...' : 'Trigger Full Agent Run'}
+            {isRefreshing ? 'Pipeline Running...' : auth.authenticated ? 'Trigger Full Agent Run' : 'Admin Sign-In Required'}
           </button>
         }
       />

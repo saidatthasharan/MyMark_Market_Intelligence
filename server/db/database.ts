@@ -234,7 +234,7 @@ export class MmiDatabase {
         null,
         null,
         null,
-        'Live public RSS headlines & links covering Bosch Power Tools, peer manufacturers, industrial tools, and Indian construction/manufacturing news.',
+        'Public news-aggregator RSS headlines and links covering power-tool manufacturers and Indian industrial markets. Retrieval does not independently verify publisher claims; follow the original source link for review.',
         'Public Media',
         'Public RSS feed metadata (title, publication date, canonical link). Articles remain hosted on original publishers.',
         1,
@@ -253,7 +253,7 @@ export class MmiDatabase {
         null,
         null,
         null,
-        'Live public technical & user discussions on cordless platforms, battery compatibility, and tool reliability. Author usernames are stripped (no PII retained).',
+        'Directional public technical-community discussion signals on cordless platforms, battery compatibility and tool reliability. Hacker News is not a representative sample of power-tool purchasers; do not generalise these records as customer sentiment. Author usernames are not retained.',
         'Public Community',
         'Public read-only Algolia HN Search API. Strictly excludes personal contact information and restricted forums.',
         1,
@@ -369,10 +369,10 @@ export class MmiDatabase {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
     const users = [
-      ['usr-1', 'Vikramaditya Rao', 'v.rao@mymark-industrial.demo', 'Administrator', 'Bosch PT Strategy Office', 'Active', '2026-12-10 09:40'],
-      ['usr-2', 'Ananya Kulkarni', 'a.kulkarni@mymark-industrial.demo', 'Strategy Analyst', 'Market Intelligence', 'Active', '2026-12-10 09:15'],
-      ['usr-3', 'Rohan Deshmukh', 'r.deshmukh@mymark-industrial.demo', 'Category Manager', 'Power Tools & Accessories', 'Active', '2026-12-09 17:50'],
-      ['usr-4', 'Priya Menon', 'p.menon@mymark-industrial.demo', 'Commercial Lead', 'Channel & Pricing Ops', 'Active', '2026-12-09 15:22'],
+      ['usr-1', 'Workspace Administrator', 'admin@workspace.example', 'Administrator', 'Power Tools Research Workspace', 'Active', 'Pending sign-in'],
+      ['usr-2', 'Market Analyst', 'analyst@workspace.example', 'Strategy Analyst', 'Market Intelligence', 'Active', 'Pending sign-in'],
+      ['usr-3', 'Category Manager', 'category@workspace.example', 'Category Manager', 'Power Tools & Accessories', 'Active', 'Pending sign-in'],
+      ['usr-4', 'Commercial Lead', 'commercial@workspace.example', 'Commercial Lead', 'Channel & Pricing Research', 'Active', 'Pending sign-in'],
     ];
     for (const u of users) {
       insertUser.run(...u);

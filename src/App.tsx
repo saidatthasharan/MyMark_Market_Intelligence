@@ -218,6 +218,7 @@ export default function App() {
       {activeModule === 'market-overview' && (
         <MarketOverviewPage
           marketRecords={workspace.marketRecords}
+          publicMarketReferences={workspace.publicMarketReferences}
           forecasts={workspace.forecasts}
           statusSummary={workspace.statusSummary}
           onNavigate={setActiveModule}

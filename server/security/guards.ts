@@ -40,6 +40,12 @@ export function validateOutboundUrl(
 ): { valid: boolean; reason?: string; parsed?: URL } {
   try {
     const parsed = new URL(rawUrl);
+    if (parsed.username || parsed.password) {
+      return { valid: false, reason: 'Credentials embedded in connector URLs are not permitted.' };
+    }
+    if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+      return { valid: false, reason: 'Non-standard outbound ports are not permitted.' };
+    }
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
       return { valid: false, reason: 'Only http:// and https:// URLs are permitted.' };
     }

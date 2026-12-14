@@ -62,6 +62,10 @@ export function DataSourcesPage({
   }, [sources, statusFilter]);
 
   const handleSyncSource = async (source: DataSourceItem) => {
+    if (!auth.authenticated) {
+      onNavigateAdmin();
+      return;
+    }
     setSyncingId(source.id);
     setFeedback(null);
     try {
@@ -185,7 +189,7 @@ export function DataSourcesPage({
         <KpiMetricCard
           label="Connected Live Sources"
           value={`${statusSummary.connectedSources} / ${statusSummary.totalSources}`}
-          delta={`${statusSummary.coveragePct}% Coverage`}
+          delta={`${statusSummary.coveragePct}% Source ratio`}
           deltaTone="positive"
         />
         <KpiMetricCard

@@ -1,0 +1,43 @@
+name: MyMark Market Intelligence CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feat/power-tools-product-readiness
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript check
+        id: typecheck
+        continue-on-error: true
+        run: npm run lint
+      - name: Automated tests
+        id: tests
+        if: always()
+        continue-on-error: true
+        run: npm test
+      - name: Production frontend build
+        id: build
+        if: always()
+        continue-on-error: true
+        run: npm run build
+      - name: Enforce all verification gates
+        if: always()
+        run: |
+          test "${{ steps.typecheck.conclusion }}" = "success"
+          test "${{ steps.tests.conclusion }}" = "success"
+          test "${{ steps.build.conclusion }}" = "success"

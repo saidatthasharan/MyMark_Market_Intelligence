@@ -16,6 +16,7 @@ import { Download, ExternalLink, Info } from 'lucide-react';
 import {
   MarketForecastItem,
   MarketRecordItem,
+  PublicMarketReferenceItem,
   NavModuleId,
   StatusSummary,
 } from '../types/mmi';
@@ -29,6 +30,7 @@ import { exportRowsToCsv, formatInrCr, formatPct } from '../utils/mmiUtils';
 
 interface MarketOverviewPageProps {
   marketRecords: MarketRecordItem[];
+  publicMarketReferences: PublicMarketReferenceItem[];
   forecasts: MarketForecastItem[];
   statusSummary: StatusSummary;
   onNavigate: (module: NavModuleId) => void;
@@ -36,6 +38,7 @@ interface MarketOverviewPageProps {
 
 export function MarketOverviewPage({
   marketRecords,
+  publicMarketReferences,
   forecasts,
   statusSummary,
   onNavigate,
@@ -139,7 +142,7 @@ export function MarketOverviewPage({
               onClick={() => onNavigate('data-sources')}
               className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Source Coverage ({statusSummary.connectedSources}/{statusSummary.totalSources})
+              Source Status ({statusSummary.connectedSources}/{statusSummary.totalSources})
             </button>
             <button
               type="button"
@@ -152,6 +155,71 @@ export function MarketOverviewPage({
           </>
         }
       />
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {publicMarketReferences.length > 0 && (
+          <SectionPanel
+            title="Public market reference"
+            description="Company-published estimate disclosed in the 74th AGM Chairman's Speech; kept separate from MMI's illustrative category model."
+            headerRight={<StatusText label="Public disclosure" tone="info" />}
+          >
+            <div className="grid grid-cols-2 gap-3">
+              {publicMarketReferences.map((reference) => (
+                <div key={reference.id} className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-[11px] font-medium text-slate-500">{reference.label}</div>
+                  <div className="mt-1 text-xl font-semibold tracking-tight text-slate-900 tabular-nums-mono">
+                    {reference.metric_key === 'market_size'
+                      ? `₹${reference.metric_value.toLocaleString('en-IN')} Cr`
+                      : `${reference.metric_value}%`}
+                  </div>
+                  <div className="mt-1 text-[10px] text-slate-500">{reference.reference_period}</div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-600">
+              {publicMarketReferences[0].scope_note}
+            </p>
+            <a
+              href={publicMarketReferences[0].source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+            >
+              Open public source document <ExternalLink className="w-3 h-3" />
+            </a>
+          </SectionPanel>
+        )}
+
+        <SectionPanel
+          title="Recent public strategic signals"
+          description="Power Tools themes disclosed in Bosch Limited's Q2 FY2026–27 investor presentation, published 6 November 2026."
+          headerRight={<StatusText label="Public source context" tone="info" />}
+        >
+          <div className="space-y-3 text-xs">
+            <div className="border-l-2 border-blue-600 pl-3">
+              <div className="font-semibold text-slate-800">Portfolio breadth</div>
+              <p className="mt-0.5 text-slate-600">Year-to-date growth across Global Tools, Measuring Tools, Accessories & Hand Tools, and Outdoor Garden.</p>
+            </div>
+            <div className="border-l-2 border-emerald-600 pl-3">
+              <div className="font-semibold text-slate-800">Manufacturing scale</div>
+              <p className="mt-0.5 text-slate-600">The Chennai plant marked production of its 20 millionth power tool.</p>
+            </div>
+            <div className="border-l-2 border-amber-500 pl-3">
+              <div className="font-semibold text-slate-800">Market-facing activity</div>
+              <p className="mt-0.5 text-slate-600">Publicly listed launches include measuring and moisture tools, a magnetic drill and PPE; campaigns include Cordless 3.0 and Xcclerate.</p>
+            </div>
+          </div>
+          <a
+            href="https://www.bosch.in/media/our_company/shareholder_information/2026/l2seq2fy202627presentation.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+          >
+            Open Q2 FY2026–27 investor presentation <ExternalLink className="w-3 h-3" />
+          </a>
+          <p className="mt-2 text-[10px] text-slate-500">Public disclosure context only; this workspace has no access to Bosch internal systems or confidential information.</p>
+        </SectionPanel>
+      </div>
 
       {/* Filter Bar */}
       <section className="bg-white border border-slate-200 rounded-lg p-4">

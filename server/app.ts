@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import express from 'express';
+import type { RequestHandler } from 'express';
 import { MmiDatabase } from './db/database.ts';
 import { AgentOrchestrator } from './agents/orchestrator.ts';
 import { FetchLike, isSourceStale } from './connectors/connectorRunner.ts';
@@ -21,6 +22,30 @@ export interface CreateMmiAppOptions {
   enableScheduler?: boolean;
 }
 
+function createRateLimiter(maxRequests: number, windowMs: number): RequestHandler {
+  const buckets = new Map<string, { count: number; resetAt: number }>();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+    const current = buckets.get(key);
+    if (!current || current.resetAt <= now) {
+      buckets.set(key, { count: 1, resetAt: now + windowMs });
+    } else if (current.count >= maxRequests) {
+      res.setHeader('Retry-After', String(Math.ceil((current.resetAt - now) / 1000)));
+      res.status(429).json({ error: 'Too many requests. Please wait before trying again.' });
+      return;
+    } else {
+      current.count += 1;
+    }
+    if (buckets.size > 5000) {
+      for (const [bucketKey, value] of buckets) {
+        if (value.resetAt <= now) buckets.delete(bucketKey);
+      }
+    }
+    next();
+  };
+}
+
 function safeJsonParse<T>(raw: unknown, fallback: T): T {
   if (typeof raw !== 'string') return fallback;
   try {
@@ -35,6 +60,10 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
   const orchestrator = new AgentOrchestrator(mmiDb, options?.fetchImpl);
 
   const app = express();
+  app.disable('x-powered-by');
+  const authRateLimit = createRateLimiter(8, 15 * 60 * 1000);
+  const aiRateLimit = createRateLimiter(12, 60 * 1000);
+  const refreshRateLimit = createRateLimiter(4, 60 * 1000);
   app.use(
     express.json({
       limit: '1mb',
@@ -75,6 +104,10 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       ...r,
       metadata: safeJsonParse(r.metadata_json, {}),
     }));
+
+    const publicMarketReferences = mmiDb.db
+      .prepare('SELECT * FROM public_market_references ORDER BY CASE metric_key WHEN 'market_size' THEN 0 ELSE 1 END')
+      .all();
 
     const forecasts = (
       mmiDb.db.prepare('SELECT * FROM market_forecasts ORDER BY updated_at DESC').all() as Record<string, unknown>[]
@@ -204,6 +237,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       },
       sources,
       marketRecords,
+      publicMarketReferences,
       forecasts,
       competitors,
       competitorProducts,
@@ -222,7 +256,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       }),
       agentRuns: runsWithSteps,
       ingestionErrors,
-      users,
+      users: req.mmiSession ? users : [],
     };
   }
 
@@ -269,7 +303,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     });
   });
 
-  app.post('/api/orchestrator/refresh', async (req, res) => {
+  app.post('/api/orchestrator/refresh', requireAdminAuth, refreshRateLimit, async (req, res) => {
     const force = req.body?.force !== false;
     const sync = req.query.sync === '1' || req.body?.sync === true;
 
@@ -311,7 +345,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     });
   });
 
-  app.post('/api/auth/claim', (req, res) => {
+  app.post('/api/auth/claim', authRateLimit, (req, res) => {
     const password = String(req.body?.password || '');
     const actorName = sanitizeExternalText(String(req.body?.actorName || 'Workspace Administrator'), 80);
     const claimRes = mmiDb.claimFirstRunAdmin(password);
@@ -328,9 +362,9 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     });
   });
 
-  app.post('/api/auth/login', (req, res) => {
+  app.post('/api/auth/login', authRateLimit, (req, res) => {
     const password = String(req.body?.password || '');
-    const actorName = sanitizeExternalText(String(req.body?.actorName || 'Vikramaditya Rao'), 80);
+    const actorName = sanitizeExternalText(String(req.body?.actorName || 'Workspace Administrator'), 80);
     if (!mmiDb.verifyAdminPasscode(password)) {
       res.status(401).json({ error: 'Invalid administrator password.' });
       return;
@@ -364,7 +398,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     });
   });
 
-  app.post('/api/sources/:id/sync', async (req, res) => {
+  app.post('/api/sources/:id/sync', requireAdminAuth, refreshRateLimit, async (req, res) => {
     const result = await orchestrator.connectorRunner.runConnector(req.params.id);
     if (result.status === 'error') {
       res.status(502).json(result);
@@ -566,7 +600,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
   });
 
   // --- AI Intelligence Engine Q&A ---
-  app.post('/api/ai/ask', async (req, res) => {
+  app.post('/api/ai/ask', requireAdminAuth, aiRateLimit, async (req, res) => {
     try {
       const question = String(req.body?.question || req.body?.query || '');
       const result = await orchestrator.askIntelligenceEngine(question);
@@ -579,7 +613,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
   });
 
   // --- Reporting Agent ---
-  app.post('/api/reports/generate', async (req: AuthenticatedRequest, res) => {
+  app.post('/api/reports/generate', requireAdminAuth, aiRateLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const reportType = req.body?.reportType || 'executive_summary';
       const allowed = new Set([
@@ -596,8 +630,8 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
       }
       const report = await orchestrator.generateReport({
         reportType,
-        reportingPeriod: sanitizeExternalText(String(req.body?.reportingPeriod || 'FY26 YTD / Current'), 60),
-        audience: sanitizeExternalText(String(req.body?.audience || 'Bosch Power Tools Leadership'), 80),
+        reportingPeriod: sanitizeExternalText(String(req.body?.reportingPeriod || 'Rolling 90 Days'), 60),
+        audience: sanitizeExternalText(String(req.body?.audience || 'Power Tools Strategy Team'), 80),
         customTitle: req.body?.customTitle ? String(req.body.customTitle) : undefined,
         actorName: req.mmiSession?.actorName,
       });
@@ -608,7 +642,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
   });
 
   // --- Sentiment Manual Observation Entry (Validated + PII Blocked) ---
-  app.post('/api/sentiment/observations', (req, res) => {
+  app.post('/api/sentiment/observations', requireAdminAuth, (req, res) => {
     const validated = validateSentimentObservation({
       externalDedupeKey: `manual-${crypto.randomUUID().slice(0, 12)}`,
       observationType: 'observed_feedback',
@@ -660,7 +694,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
   });
 
   // --- Opportunities & Scoring Weights (Persisted in SQLite) ---
-  app.put('/api/scoring-weights', (req, res) => {
+  app.put('/api/scoring-weights', requireAdminAuth, (req, res) => {
     const w = req.body?.weights;
     if (!w || typeof w !== 'object') {
       res.status(400).json({ error: 'Invalid weights payload.' });
@@ -680,7 +714,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     res.json({ weights: clean });
   });
 
-  app.post('/api/opportunities', (req, res) => {
+  app.post('/api/opportunities', requireAdminAuth, (req, res) => {
     const opp = req.body;
     const name = sanitizeExternalText(String(opp?.name || ''), 140);
     const category = sanitizeExternalText(String(opp?.category || 'Custom Adjacency'), 60);
@@ -715,7 +749,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
     res.status(201).json({ id, name, category });
   });
 
-  app.put('/api/opportunities/:id', (req, res) => {
+  app.put('/api/opportunities/:id', requireAdminAuth, (req, res) => {
     const id = String(req.params.id);
     const opp = req.body;
     const change = mmiDb.db

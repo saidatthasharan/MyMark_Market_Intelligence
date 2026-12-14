@@ -74,6 +74,23 @@ export interface MarketRecordItem {
   metadata: Record<string, unknown>;
 }
 
+export interface PublicMarketReferenceItem {
+  id: string;
+  metric_key: 'market_size' | 'market_cagr' | string;
+  label: string;
+  geography: string;
+  product_category: string;
+  metric_value: number;
+  metric_unit: string;
+  reference_period: string;
+  source_name: string;
+  source_url: string;
+  published_at: string;
+  retrieved_at: string;
+  scope_note: string;
+  provenance_type: 'verified_public';
+}
+
 export interface MarketForecastItem {
   id: string;
   title: string;
@@ -312,6 +329,7 @@ export interface WorkspaceBootstrapPayload {
   auth: AuthState;
   sources: DataSourceItem[];
   marketRecords: MarketRecordItem[];
+  publicMarketReferences: PublicMarketReferenceItem[];
   forecasts: MarketForecastItem[];
   competitors: CompetitorProfileItem[];
   competitorProducts: CompetitorProductItem[];

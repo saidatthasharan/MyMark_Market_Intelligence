@@ -60,6 +60,7 @@ test('1. Migrations apply cleanly and seed honest connected vs Not Connected sou
       'ingestion_errors',
       'adjacent_opportunities',
       'scoring_config',
+      'public_market_references',
     ]) {
       assert.ok(tableSet.has(required), `Missing required table ${required}`);
     }
@@ -71,6 +72,13 @@ test('1. Migrations apply cleanly and seed honest connected vs Not Connected sou
     const notConnected = body.sources.filter((s) => s.connection_status === 'not_connected');
     assert.ok(connected.length >= 4, 'Expected at least 3 public connectors + 1 webhook connected');
     assert.equal(notConnected.length, 4, 'Expected 4 enterprise connectors honestly marked not_connected');
+
+    const publicRefs = ctx.mmiDb.db
+      .prepare('SELECT metric_key, metric_value FROM public_market_references ORDER BY metric_key')
+      .all() as { metric_key: string; metric_value: number }[];
+    assert.equal(publicRefs.length, 2);
+    assert.ok(publicRefs.some((r) => r.metric_key === 'market_size' && r.metric_value === 12000));
+    assert.ok(publicRefs.some((r) => r.metric_key === 'market_cagr' && r.metric_value === 7));
   } finally {
     await ctx.teardown();
   }
@@ -343,10 +351,15 @@ test('6. Orchestrator runs concurrently, isolates connector failure, blocks dupl
     ).c;
     assert.ok(errCount >= 1);
 
-    // Verify ReportingAgent compiles and persists a report via API
+    // Verify ReportingAgent compiles and persists a report via the administrator-protected API
+    const reportToken = crypto.randomBytes(32).toString('hex');
+    ctx.mmiDb.createSession(reportToken, 'Test Administrator', 'Administrator');
     const repRes = await fetch(`${ctx.baseUrl}/api/reports/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${reportToken}`,
+      },
       body: JSON.stringify({
         reportType: 'competitor_comparison',
         reportingPeriod: 'FY26 Q3',
@@ -369,7 +382,7 @@ test('6. Orchestrator runs concurrently, isolates connector failure, blocks dupl
   }
 });
 
-test('7. Live public connector sanity check (World Bank Open Data & Google News RSS)', async () => {
+test('7. Live public connector sanity check (World Bank Open Data & Google News RSS)', { skip: process.env.MMI_RUN_LIVE_CONNECTOR_TESTS !== '1' }, async () => {
   const ctx = await startTestServer(); // uses real global fetch
   try {
     const wb = await ctx.orchestrator.connectorRunner.runConnector('worldbank_india_macro');
@@ -379,6 +392,38 @@ test('7. Live public connector sanity check (World Bank Open Data & Google News 
     const rss = await ctx.orchestrator.connectorRunner.runConnector('gnews_power_tools_rss');
     assert.equal(rss.status, 'success', `Google News RSS live fetch failed: ${rss.errorMessage}`);
     assert.ok(rss.fetchedCount >= 1, 'Expected live Google News power tools articles');
+  } finally {
+    await ctx.teardown();
+  }
+});
+
+test('8. Costly and mutating endpoints require administrator authentication; public bootstrap hides the user directory', async () => {
+  const ctx = await startTestServer();
+  try {
+    const protectedRequests: { path: string; method: string; body: Record<string, unknown> }[] = [
+      { path: '/api/orchestrator/refresh', method: 'POST', body: { force: true } },
+      { path: '/api/sources/worldbank_india_macro/sync', method: 'POST', body: {} },
+      { path: '/api/ai/ask', method: 'POST', body: { question: 'Summarise the latest market signals.' } },
+      { path: '/api/reports/generate', method: 'POST', body: { reportType: 'executive_summary' } },
+      { path: '/api/sentiment/observations', method: 'POST', body: { excerpt: 'A sufficiently long field observation for the test.' } },
+      { path: '/api/scoring-weights', method: 'PUT', body: { weights: {} } },
+      { path: '/api/opportunities', method: 'POST', body: { name: 'Test opportunity' } },
+      { path: '/api/opportunities/opp-does-not-exist', method: 'PUT', body: { stage: 'Discovery' } },
+    ];
+
+    for (const request of protectedRequests) {
+      const response = await fetch(`${ctx.baseUrl}${request.path}`, {
+        method: request.method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request.body),
+      });
+      assert.equal(response.status, 401, `${request.method} ${request.path} should require administrator auth`);
+    }
+
+    const bootstrap = await fetch(`${ctx.baseUrl}/api/workspace/bootstrap?autoRefresh=0`);
+    assert.equal(bootstrap.status, 200);
+    const payload = (await bootstrap.json()) as { users: unknown[] };
+    assert.deepEqual(payload.users, [], 'Public read-only bootstrap must not disclose workspace user records');
   } finally {
     await ctx.teardown();
   }

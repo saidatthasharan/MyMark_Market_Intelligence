@@ -377,6 +377,7 @@ export class ConnectorRunner {
       if (!check.valid) continue;
       const res = await this.fetchImpl(url, {
         headers: { Accept: 'application/json', 'User-Agent': 'MyMark-MMI-Connector/1.0' },
+        redirect: 'error',
         signal: AbortSignal.timeout(9000),
       });
       if (!res.ok) {
@@ -417,7 +418,8 @@ export class ConnectorRunner {
         Accept: 'application/rss+xml, application/xml, text/xml',
         'User-Agent': 'MyMark-MMI-Connector/1.0',
       },
-      signal: AbortSignal.timeout(9000),
+      redirect: 'error',
+        signal: AbortSignal.timeout(9000),
     });
     if (!res.ok) {
       throw new Error(`RSS Feed HTTP ${res.status}`);
@@ -442,7 +444,8 @@ export class ConnectorRunner {
   private async fetchPublicToolingDiscussions(url: string) {
     const res = await this.fetchImpl(url, {
       headers: { Accept: 'application/json', 'User-Agent': 'MyMark-MMI-Connector/1.0' },
-      signal: AbortSignal.timeout(9000),
+      redirect: 'error',
+        signal: AbortSignal.timeout(9000),
     });
     if (!res.ok) {
       throw new Error(`Public Discussions API HTTP ${res.status}`);
@@ -478,7 +481,8 @@ export class ConnectorRunner {
   private async fetchGenericJsonRest(url: string) {
     const res = await this.fetchImpl(url, {
       headers: { Accept: 'application/json', 'User-Agent': 'MyMark-MMI-Connector/1.0' },
-      signal: AbortSignal.timeout(9000),
+      redirect: 'error',
+        signal: AbortSignal.timeout(9000),
     });
     if (!res.ok) {
       throw new Error(`REST API HTTP ${res.status}`);

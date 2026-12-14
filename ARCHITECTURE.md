@@ -9,7 +9,7 @@ The application is structured around **six core intelligence modules** plus two 
 1. **Market Overview** — Live India macro/industrial indicators (World Bank Open Data API), illustrative market sizing & category breakdown, regional opportunity breakdown, and forecasts with explicit methodology, assumptions, confidence level, and data coverage %.
 2. **Competitor Intelligence** — Competitor profiles, product portfolios, live correlated competitor announcements/news, channel coverage, and SKU side-by-side comparison (with illustrative street pricing clearly labelled where live dealer panels are Not Connected).
 3. **News & Signal Monitoring** — Live power-tools industry RSS feed (Google News), regulatory/policy & supply-chain tagging, prioritised alerts, and verified inbound webhook ingestion (`POST /api/webhooks/ingest/erp_webhook_ingest`).
-4. **Customer & Market Sentiments** — Permitted public tooling discussions (Algolia HN Search API) and manual field observations, strictly separating **Observed Feedback** from **Inferred Conclusions** with automated PII blocking.
+4. **Customer & Market Sentiments** — Directional public technical-community discussions (not a representative customer sample) (Algolia HN Search API) and manual field observations, strictly separating **Observed Feedback** from **Inferred Conclusions** with automated PII blocking.
 5. **AI Intelligence Engine** — Cross-module synthesis correlating validated SQLite findings, distinguishing `verified_fact`, `estimate`, `forecast`, and `ai_interpretation`, explaining *why it matters*, linking evidence references, exposing missing information, and powering grounded natural-language Q&A via Gemini (`gemini-4-hydrogen`).
 6. **Intelligence Reports** — Reporting Agent generating and persisting six structured report types (`executive_summary`, `market_briefing`, `competitor_comparison`, `emerging_opportunities`, `news_signal_summary`, `customer_sentiment`) with source references, data coverage, reporting periods, and export/print, plus the SQLite-backed Emerging Opportunity Portfolio.
 
@@ -57,3 +57,22 @@ Platform Administration views:
 - **Privacy & Compliance**: Rejects personal emails and phone numbers in sentiment ingestion; no scraping of restricted/paywalled sources.
 - **Server-Verified Authentication**: Supports `MMI_ADMIN_PASSCODE` env secret or first-run admin password claim (`scrypt` salted hash) with SHA-256 hashed Bearer session tokens stored in `auth_sessions` and kept strictly in browser memory (never `localStorage`).
 - **Webhook Integrity**: Verifies `x-mmi-webhook-signature` (HMAC-SHA256) against `MMI_WEBHOOK_SECRET`.
+
+
+---
+
+## 8. Product maturity and evidence boundaries
+
+MMI is a working product prototype, not a production-hardened enterprise service.
+
+- Publicly connected starting sources are World Bank Open Data, Google News RSS and the Algolia Hacker News Search API. Their scope is narrow and does not constitute comprehensive market coverage.
+- Hacker News discussions are directional technical-community signals and must not be generalised as representative power-tool customer sentiment.
+- Market sizing, category splits, regional demand, competitor shares, street prices, dealer footprint, margin bands and opportunity business cases remain illustrative unless replaced with approved, licensed evidence.
+- A separate `public_market_references` table stores company-published market estimates with source URL, publication date and scope note. These references are not merged into the illustrative model.
+- Enterprise customs, dealer pricing, B2B catalogues and syndicated research connectors remain Not Connected until approved credentials, endpoints and licensing are configured.
+- The agent orchestrator, scheduler and duplicate-run lock are process-local. A durable queue and distributed worker runtime are required before multi-instance deployment.
+- Administrator gates protect costly and mutating operations. Fine-grained role enforcement, multi-tenant isolation, SSO and enterprise audit policy are future work.
+- SQLite is a local / single-instance persistence choice. Move to managed PostgreSQL before multi-user production deployment.
+- Connector credentials, retry policies, pagination, rate limits, source-specific schemas and contract tests must be implemented for each enterprise integration.
+
+The current architecture should be presented as a credible, evidence-conscious prototype with an enterprise evolution path—not as a complete enterprise market-data platform.
