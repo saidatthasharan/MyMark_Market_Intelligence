@@ -17,6 +17,14 @@ export function getAdminBearerToken(): string | null {
   return inMemoryAdminToken;
 }
 
+export class SignInRequiredError extends Error {}
+
+export interface AuthStatus {
+  mode: 'env_configured' | 'claimed' | 'unclaimed';
+  requiresClaim: boolean;
+  authenticated: boolean;
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -28,6 +36,10 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
   const res = await fetch(path, { ...init, headers });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && data.code === 'SIGN_IN_REQUIRED') {
+    inMemoryAdminToken = null;
+    throw new SignInRequiredError(data.error);
+  }
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }
@@ -35,6 +47,8 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const mmiApi = {
+  authStatus: () => apiFetch<AuthStatus>('/api/auth/status'),
+
   bootstrap: (autoRefresh = true) =>
     apiFetch<WorkspaceBootstrapPayload>(
       `/api/workspace/bootstrap?autoRefresh=${autoRefresh ? '1' : '0'}`

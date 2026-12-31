@@ -13,7 +13,8 @@ import { AiIntelligenceEnginePage } from './pages/AiIntelligenceEnginePage';
 import { IntelligenceReportsPage } from './pages/IntelligenceReportsPage';
 import { DataSourcesPage } from './pages/DataSourcesPage';
 import { AdministrationPage } from './pages/AdministrationPage';
-import { mmiApi } from './services/mmiApi';
+import { SignInPage } from './pages/SignInPage';
+import { mmiApi, SignInRequiredError } from './services/mmiApi';
 import {
   AdjacentOpportunity,
   GeneratedReportItem,
@@ -28,14 +29,23 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   const loadBootstrap = useCallback(async (autoRefresh = false) => {
     try {
       const data = await mmiApi.bootstrap(autoRefresh);
       setWorkspace(data);
       setLoadError(null);
+      setNeedsSignIn(false);
       setIsRefreshing(Boolean(data.statusSummary.activeRunId || data.backgroundRefreshTriggered));
     } catch (err) {
+      if (err instanceof SignInRequiredError) {
+        // Signed out or session expired: remove the data from the screen too.
+        setWorkspace(null);
+        setIsRefreshing(false);
+        setNeedsSignIn(true);
+        return;
+      }
       setLoadError(
         err instanceof Error ? err.message : 'Unable to load MyMark Market Intelligence backend.'
       );
@@ -70,7 +80,8 @@ export default function App() {
           setIsRefreshing(false);
           await loadBootstrap(false);
         }
-      } catch {
+      } catch (err) {
+        if (err instanceof SignInRequiredError) await loadBootstrap(false);
         // Keep current workspace visible if transient polling hiccup occurs
       }
     }, 2500);
@@ -180,6 +191,10 @@ export default function App() {
         </div>
       </div>
     );
+  }
+
+  if (needsSignIn) {
+    return <SignInPage onSignedIn={() => loadBootstrap(true)} />;
   }
 
   if (loadError && !workspace) {

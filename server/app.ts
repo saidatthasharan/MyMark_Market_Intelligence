@@ -13,6 +13,7 @@ import {
   validateOutboundUrl,
   verifyWebhookSignature,
 } from './security/guards.ts';
+import { createSignInGate } from './security/signInGate.ts';
 import { validateNewsSignal, validateSentimentObservation } from './agents/validator.ts';
 
 export interface CreateMmiAppOptions {
@@ -45,6 +46,7 @@ export function createMmiApp(options?: CreateMmiAppOptions) {
   );
 
   app.use(createSessionMiddleware((tokenHash) => mmiDb.lookupSession(tokenHash)));
+  app.use('/api', createSignInGate());
 
   // Optional periodic freshness scheduler (runs every 30 min in server mode)
   let schedulerTimer: NodeJS.Timeout | null = null;

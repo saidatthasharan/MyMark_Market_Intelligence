@@ -34,6 +34,10 @@ export default defineConfig(() => {
       },
     },
     server: {
+      fs: {
+        // Never hand out secrets or the database in development mode.
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '*.sqlite', '*.sqlite-*', '**/data/**/*.sqlite*'],
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

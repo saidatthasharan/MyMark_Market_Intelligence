@@ -36,6 +36,8 @@ npm start
 ## Environment Variables (`.env.example`)
 
 - `GEMINI_API_KEY` — Required for Gemini-powered AI Intelligence Engine Q&A and synthesis enhancement.
-- `MMI_ADMIN_PASSCODE` — Optional preset administrator passphrase (if unset, use the First-Run Admin Setup flow under **Governance & Admin**).
+- `MMI_ADMIN_PASSCODE` — Administrator password. **Required on any hosted server.** On your own computer you can leave it unset and choose a password on the first screen.
+
+Nothing can be read or changed without signing in. Only the health check, the sign-in routes and the signed webhook are open.
 - `MMI_WEBHOOK_SECRET` — HMAC-SHA256 shared secret for authenticating inbound webhook pushes to `POST /api/webhooks/ingest/erp_webhook_ingest`.
 - `CUSTOMS_API_KEY`, `DEALER_PANEL_API_KEY`, `B2B_CATALOG_API_TOKEN`, `SYNDICATED_FEED_KEY` — Optional enterprise connector credentials; without them, those four enterprise feeds remain honestly marked **Not Connected**.

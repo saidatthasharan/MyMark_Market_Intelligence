@@ -35,6 +35,17 @@ async function startTestServer(fetchImpl?: FetchLike) {
   };
 }
 
+async function signIn(baseUrl: string): Promise<Record<string, string>> {
+  const res = await fetch(`${baseUrl}/api/auth/claim`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: 'test-only-password', actorName: 'Test' }),
+  });
+  assert.equal(res.status, 201);
+  const { token } = (await res.json()) as { token: string };
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+}
+
 test('1. Migrations apply cleanly and seed honest connected vs Not Connected sources', async () => {
   const ctx = await startTestServer();
   try {
@@ -64,7 +75,7 @@ test('1. Migrations apply cleanly and seed honest connected vs Not Connected sou
       assert.ok(tableSet.has(required), `Missing required table ${required}`);
     }
 
-    const res = await fetch(`${ctx.baseUrl}/api/sources`);
+    const res = await fetch(`${ctx.baseUrl}/api/sources`, { headers: await signIn(ctx.baseUrl) });
     assert.equal(res.status, 200);
     const body = (await res.json()) as { sources: { id: string; connection_status: string }[] };
     const connected = body.sources.filter((s) => s.connection_status === 'connected');
@@ -346,7 +357,7 @@ test('6. Orchestrator runs concurrently, isolates connector failure, blocks dupl
     // Verify ReportingAgent compiles and persists a report via API
     const repRes = await fetch(`${ctx.baseUrl}/api/reports/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await signIn(ctx.baseUrl),
       body: JSON.stringify({
         reportType: 'competitor_comparison',
         reportingPeriod: 'FY26 Q3',

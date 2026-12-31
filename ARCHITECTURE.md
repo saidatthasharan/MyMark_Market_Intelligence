@@ -56,4 +56,5 @@ Platform Administration views:
 - **Untrusted External Content Handling**: Strips HTML/scripts and neutralizes prompt-injection directives before storage or LLM prompting.
 - **Privacy & Compliance**: Rejects personal emails and phone numbers in sentiment ingestion; no scraping of restricted/paywalled sources.
 - **Server-Verified Authentication**: Supports `MMI_ADMIN_PASSCODE` env secret or first-run admin password claim (`scrypt` salted hash) with SHA-256 hashed Bearer session tokens stored in `auth_sessions` and kept strictly in browser memory (never `localStorage`).
+- **Sign-In Gate** (`server/security/signInGate.ts`): every `/api` route is refused without a session, except a short list. New routes are therefore protected by default. The first password can be claimed only from the same machine, and eight wrong passwords pause sign-in for 15 minutes.
 - **Webhook Integrity**: Verifies `x-mmi-webhook-signature` (HMAC-SHA256) against `MMI_WEBHOOK_SECRET`.
